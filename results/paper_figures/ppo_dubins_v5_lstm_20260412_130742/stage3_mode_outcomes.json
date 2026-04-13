@@ -1,0 +1,66 @@
+{
+  "constant": {
+    "intercepts": 2,
+    "misses": 1,
+    "episodes": 3,
+    "intercept_rate": 0.6666666666666666,
+    "distances_m": [
+      100.8,
+      14.1,
+      14.3
+    ],
+    "outcomes": [
+      "MISS",
+      "INTERCEPT",
+      "INTERCEPT"
+    ]
+  },
+  "random_turn": {
+    "intercepts": 2,
+    "misses": 1,
+    "episodes": 3,
+    "intercept_rate": 0.6666666666666666,
+    "distances_m": [
+      102.2,
+      14.3,
+      14.5
+    ],
+    "outcomes": [
+      "MISS",
+      "INTERCEPT",
+      "INTERCEPT"
+    ]
+  },
+  "sinusoidal": {
+    "intercepts": 1,
+    "misses": 2,
+    "episodes": 3,
+    "intercept_rate": 0.3333333333333333,
+    "distances_m": [
+      194.2,
+      53.5,
+      14.7
+    ],
+    "outcomes": [
+      "MISS",
+      "MISS",
+      "INTERCEPT"
+    ]
+  },
+  "goal_directed": {
+    "intercepts": 3,
+    "misses": 0,
+    "episodes": 3,
+    "intercept_rate": 1.0,
+    "distances_m": [
+      12.2,
+      14.7,
+      14.2
+    ],
+    "outcomes": [
+      "INTERCEPT",
+      "INTERCEPT",
+      "INTERCEPT"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Trained models — large binary files
+# registry.json IS committed (model index)
+models/*.zip
+models/*.pkl
+
+# Training logs
+logs/tensorboard*/
+logs/*.csv
+logs/*.monitor.csv
+
+# Generated outputs — reproducible from code
+results/trajectory_gifs/
+results/diagnostics/
+results/evaluation/
+results/training/
+
+# Temporary files
+tmp_*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+
+# Local metadata (never publish)
+/SESSION_LOG.md
+/CLAUDE.md
+/AUDIT.md
+/MEMORY.md
+/memory/
+
+# results/paper_figures/ is NOT ignored — publication artifacts

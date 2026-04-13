@@ -1,0 +1,341 @@
+[
+  {
+    "run_id": "20260406_104606",
+    "filename": "ppo_interceptor_20260406_104606.zip",
+    "timestamp": "20260406_104606",
+    "total_timesteps": 500000,
+    "final_intercept_rate": 0.34,
+    "mean_reward": 131.39,
+    "fixes_applied": [
+      "boundary_reflect",
+      "delta_reward",
+      "arena_aware_intruder"
+    ],
+    "notes": ""
+  },
+  {
+    "run_id": "20260406_113844",
+    "filename": "ppo_interceptor_20260406_113844.zip",
+    "timestamp": "20260406_113844",
+    "total_timesteps": 500000,
+    "final_intercept_rate": 0.24,
+    "mean_reward": 237.26,
+    "fixes_applied": [
+      "boundary_reflect",
+      "delta_reward",
+      "arena_aware_intruder"
+    ],
+    "notes": ""
+  },
+  {
+    "run_id": "sweep_20260406_proximity_bonus_2M",
+    "filename": "sweep_proximity_bonus_2M.zip",
+    "timestamp": "20260406",
+    "total_timesteps": 2000000,
+    "final_intercept_rate": 0.73,
+    "mean_reward": 766.49,
+    "fixes_applied": [
+      "boundary_reflect",
+      "delta_reward",
+      "arena_aware_intruder",
+      "proximity_bonus",
+      "closing_bonus"
+    ],
+    "notes": "Added from sweep_20260406 results."
+  },
+  {
+    "run_id": "20260406_145219",
+    "filename": "ppo_interceptor_20260406_145219.zip",
+    "timestamp": "20260406_145219",
+    "total_timesteps": 500000,
+    "final_intercept_rate": 0.32,
+    "mean_reward": 243.42,
+    "fixes_applied": [
+      "boundary_reflect",
+      "delta_reward",
+      "arena_aware_intruder"
+    ],
+    "notes": ""
+  },
+  {
+    "run_id": "20260406_151549",
+    "filename": "ppo_interceptor_20260406_151549.zip",
+    "timestamp": "20260406_151549",
+    "total_timesteps": 2000000,
+    "final_intercept_rate": 0.58,
+    "mean_reward": 480.63,
+    "fixes_applied": [
+      "boundary_reflect",
+      "delta_reward",
+      "arena_aware_intruder"
+    ],
+    "notes": ""
+  },
+  {
+    "run_id": "20260406_154829",
+    "filename": "ppo_dubins_20260406_154829.zip",
+    "timestamp": "20260406_154829",
+    "total_timesteps": 2000000,
+    "final_intercept_rate": 0.04,
+    "mean_reward": -455.97,
+    "dubins": true,
+    "fixes_applied": [
+      "dubins_dynamics",
+      "loiter_penalty",
+      "sensor_noise"
+    ],
+    "notes": ""
+  },
+  {
+    "run_id": "20260406_215307",
+    "filename": "ppo_interceptor_recurrent_20260406_215307.zip",
+    "timestamp": "20260406_215307",
+    "total_timesteps": 2000000,
+    "final_intercept_rate": 0.76,
+    "mean_reward": 173.47,
+    "policy_type": "recurrent",
+    "observation_mode": "relative",
+    "reward_mode": "closing_velocity",
+    "vecnormalize": true,
+    "vecnormalize_path": "C:\\Users\\ebbea\\OneDrive - Delft University of Technology\\Delft\\Master AE\\Autonomous Flight of Micro Air Vehicles\\SwarmBrain\\swarmBrain\\models\\ppo_interceptor_recurrent_20260406_215307_vecnormalize.pkl",
+    "fixes_applied": [
+      "boundary_reflect",
+      "delta_reward",
+      "arena_aware_intruder"
+    ],
+    "notes": ""
+  },
+  {
+    "run_id": "20260406_222817",
+    "filename": "ppo_interceptor_mlp_20260406_222817.zip",
+    "timestamp": "20260406_222817",
+    "total_timesteps": 500000,
+    "final_intercept_rate": 0.76,
+    "mean_reward": 169.55,
+    "policy_type": "mlp",
+    "observation_mode": "absolute",
+    "reward_mode": "closing_velocity",
+    "vecnormalize": true,
+    "vecnormalize_path": "C:\\Users\\ebbea\\OneDrive - Delft University of Technology\\Delft\\Master AE\\Autonomous Flight of Micro Air Vehicles\\SwarmBrain\\swarmBrain\\models\\ppo_interceptor_mlp_20260406_222817_vecnormalize.pkl",
+    "fixes_applied": [
+      "boundary_reflect",
+      "delta_reward",
+      "arena_aware_intruder"
+    ],
+    "notes": ""
+  },
+  {
+    "run_id": "20260407_122613",
+    "filename": "ppo_dubins_v2_20260407_122613.zip",
+    "timestamp": "20260407_122613",
+    "total_timesteps": 2000000,
+    "final_intercept_rate": 0.08,
+    "mean_reward": 347.93,
+    "policy_type": "mlp",
+    "dubins": true,
+    "version": "v2",
+    "fixes": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "notes": "Dubins v2 MLP baseline before recurrent ablation"
+  },
+  {
+    "run_id": "20260407_130737",
+    "filename": "ppo_dubins_v2_20260407_130737.zip",
+    "timestamp": "20260407_130737",
+    "total_timesteps": 2000000,
+    "final_intercept_rate": 0.0,
+    "mean_reward": -14.71,
+    "policy_type": "mlp",
+    "dubins": true,
+    "version": "v2",
+    "fixes": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "notes": "Dubins v2 MLP baseline before recurrent ablation"
+  },
+  {
+    "run_id": "20260407_142227",
+    "filename": "ppo_dubins_v3_20260407_142227.zip",
+    "timestamp": "20260407_142227",
+    "total_timesteps": 2000000,
+    "final_intercept_rate": 0.86,
+    "mean_reward": 169.59,
+    "policy_type": "mlp",
+    "dubins": true,
+    "version": "v3",
+    "fixes": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6"
+    ],
+    "vecnormalize": true,
+    "vecnormalize_path": "models/ppo_dubins_v3_20260407_142227_vecnormalize.pkl",
+    "notes": "Dubins v3 root-cause fixes B1-B6"
+  },
+  {
+    "run_id": "20260407_155257",
+    "filename": "ppo_dubins_v4_20260407_155257.zip",
+    "timestamp": "20260407_155257",
+    "total_timesteps": 4000000,
+    "final_intercept_rate": 0.84,
+    "mean_reward": 358.62,
+    "policy_type": "mlp",
+    "dubins": true,
+    "version": "v4",
+    "fixes": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "V4_stage_safe_early_stop",
+      "V4_4M_budget"
+    ],
+    "vecnormalize": true,
+    "vecnormalize_path": "models\\ppo_dubins_v4_20260407_155257_vecnormalize.pkl",
+    "early_stop_threshold": 0.95,
+    "early_stop_windows": 5,
+    "early_stop_min_timesteps": 1000001,
+    "notes": "Dubins v4 with stage-safe early-stop gating"
+  },
+  {
+    "run_id": "20260408_144620",
+    "filename": "ppo_dubins_v5_mlp_20260408_144620.zip",
+    "timestamp": "20260408_144620",
+    "total_timesteps": 4000000,
+    "final_intercept_rate": 0.5,
+    "mean_reward": 384.37,
+    "policy_type": "mlp",
+    "dubins": true,
+    "version": "v5",
+    "fixes": [
+      "soft_boundary",
+      "hard_boundary_750m",
+      "intruder_center_attraction",
+      "sinusoidal_wall_blend",
+      "obs_wall_awareness",
+      "obs_velocity_estimate",
+      "obs_scalar_speed_dubins",
+      "obs_time_remaining",
+      "intercept_quality_reward"
+    ],
+    "vecnormalize": true,
+    "vecnormalize_path": "models\\ppo_dubins_v5_mlp_20260408_144620_vecnormalize.pkl",
+    "early_stop_threshold": 0.95,
+    "early_stop_windows": 5,
+    "early_stop_min_timesteps": 1600001,
+    "comparison": "dubins_v5_mlp",
+    "notes": "Dubins v5 with boundary, observation, and intercept-quality reward fixes"
+  },
+  {
+    "run_id": "20260409_092057",
+    "filename": "sweep_lr_1e-04_20260409_092057.zip",
+    "timestamp": "20260409_092057",
+    "total_timesteps": 2000000,
+    "steps_completed": 2002944,
+    "policy_type": "lstm",
+    "dubins": true,
+    "version": "sweep_lr",
+    "sweep": "lr",
+    "learning_rate": 0.0001,
+    "latest_checkpoint": "ppo_interceptor_2000000.zip",
+    "latest_vecnormalize": "ppo_interceptor_2000000_vecnormalize.pkl",
+    "final_intercept_rate": 0.48,
+    "mean_reward": 318.83888427734377,
+    "vecnormalize": true,
+    "vecnormalize_path": "models\\sweep_lr_1e-04_20260409_092057_vecnormalize.pkl",
+    "notes": "Learning-rate sweep run"
+  },
+  {
+    "run_id": "20260409_152800",
+    "filename": "sweep_combined_1e-04_20260409_152800.zip",
+    "timestamp": "20260409_152800",
+    "total_timesteps": 4000000,
+    "steps_completed": 2600000,
+    "policy_type": "lstm",
+    "dubins": true,
+    "version": "sweep_ablation",
+    "sweep": "lr",
+    "sweep_type": "ablation_2x2",
+    "ablation_name": "combined",
+    "obs_include_los_rate": true,
+    "reward_use_pn": true,
+    "learning_rate": 0.0001,
+    "latest_checkpoint": "ppo_interceptor_2600000.zip",
+    "latest_vecnormalize": "ppo_interceptor_2600000_vecnormalize.pkl"
+  },
+  {
+    "run_id": "20260412_130627",
+    "filename": "ppo_dubins_v5_lstm_20260412_130627.zip",
+    "timestamp": "20260412_130627",
+    "total_timesteps": 2000000,
+    "steps_completed": 0,
+    "policy_type": "lstm",
+    "dubins": true,
+    "version": "v5_lstm",
+    "fixes": [
+      "soft_boundary",
+      "hard_boundary_750m",
+      "intruder_center_attraction",
+      "sinusoidal_wall_blend",
+      "obs_wall_awareness",
+      "obs_velocity_estimate",
+      "obs_scalar_speed_dubins",
+      "obs_time_remaining",
+      "reward_simplification_3_component",
+      "progress_hybrid_close_range_symmetric",
+      "sinusoidal_heading_freeze_close_range",
+      "resume_training_support"
+    ],
+    "vecnormalize": true,
+    "vecnormalize_path": "models\\ppo_dubins_v5_lstm_20260412_130627_vecnormalize.pkl",
+    "early_stop_threshold": 0.95,
+    "early_stop_windows": 5,
+    "early_stop_min_timesteps": 1000001,
+    "comparison": "dubins_v5_lstm"
+  },
+  {
+    "run_id": "20260412_130742",
+    "filename": "ppo_dubins_v5_lstm_20260412_130742.zip",
+    "timestamp": "20260412_130742",
+    "total_timesteps": 2000000,
+    "steps_completed": 2002944,
+    "policy_type": "lstm",
+    "dubins": true,
+    "version": "v5_lstm",
+    "fixes": [
+      "soft_boundary",
+      "hard_boundary_750m",
+      "intruder_center_attraction",
+      "sinusoidal_wall_blend",
+      "obs_wall_awareness",
+      "obs_velocity_estimate",
+      "obs_scalar_speed_dubins",
+      "obs_time_remaining",
+      "reward_simplification_3_component",
+      "progress_hybrid_close_range_symmetric",
+      "sinusoidal_heading_freeze_close_range",
+      "resume_training_support"
+    ],
+    "vecnormalize": true,
+    "vecnormalize_path": "models\\ppo_dubins_v5_lstm_20260412_130742_vecnormalize.pkl",
+    "early_stop_threshold": 0.95,
+    "early_stop_windows": 5,
+    "early_stop_min_timesteps": 1000001,
+    "comparison": "dubins_v5_lstm",
+    "latest_checkpoint": "ppo_interceptor_2000000.zip",
+    "latest_vecnormalize": "ppo_interceptor_2000000_vecnormalize.pkl",
+    "final_intercept_rate": 0.68,
+    "mean_reward": 995.04,
+    "notes": "Dubins v5 LSTM with canonical 3-component reward and resume support"
+  }
+]

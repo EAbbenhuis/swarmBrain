@@ -1,0 +1,74 @@
+{
+  "model": "ppo_dubins_v5_lstm_20260412_130742.zip",
+  "vecnorm": "c:\\Users\\ebbea\\OneDrive - Delft University of Technology\\Delft\\Master AE\\Autonomous Flight of Micro Air Vehicles\\SwarmBrain\\swarmBrain\\models\\ppo_dubins_v5_lstm_20260412_130742_vecnormalize.pkl",
+  "policy_type": "recurrent",
+  "dubins_enabled": true,
+  "n_episodes": 200,
+  "curriculum_stage_forced": 3,
+  "overall": {
+    "intercept_rate": 0.86,
+    "mean_reward": 1280.086435959749,
+    "std_reward": 660.0898116600224,
+    "mean_steps_to_intercept": 218.20348837209303,
+    "mean_closing_velocity_at_intercept": 17.349903835752574,
+    "mean_final_distance_failures": 105.56814377754822,
+    "pct_within_20m_of_intercept": 3.571428571428571
+  },
+  "by_mode": {
+    "constant": {
+      "intercept_rate": 0.8867924528301887,
+      "mean_final_dist": 23.590150370740364,
+      "n": 53
+    },
+    "goal_directed": {
+      "intercept_rate": 0.782608695652174,
+      "mean_final_dist": 28.608372202369257,
+      "n": 46
+    },
+    "random_turn": {
+      "intercept_rate": 0.8461538461538461,
+      "mean_final_dist": 35.90679378736933,
+      "n": 52
+    },
+    "sinusoidal": {
+      "intercept_rate": 0.9183673469387755,
+      "mean_final_dist": 19.35255405803369,
+      "n": 49
+    }
+  },
+  "heading_stats": {
+    "mean_heading_error_deg": 25.19054913469165,
+    "pct_steps_within_gate": 92.55631733594515,
+    "mean_error_successes_deg": 22.093783703105263,
+    "mean_error_failures_deg": 25.255581208754965
+  },
+  "action_stats": {
+    "mean_thrust": 0.8820268846420786,
+    "std_thrust": 0.39480716230519936,
+    "mean_turn_rate": 0.0023764765000329397,
+    "std_turn_rate": 0.601401473125319
+  },
+  "noise_sweep": {
+    "sigmas": [
+      0.0,
+      2.0,
+      5.0,
+      10.0,
+      20.0,
+      40.0
+    ],
+    "intercept_rates": [
+      0.8555555555555556,
+      0.7777777777777778,
+      0.7777777777777778,
+      0.7888888888888889,
+      0.7555555555555555,
+      0.7777777777777778
+    ]
+  },
+  "stage_transfer": {
+    "stage_1_rate": 0.8666666666666667,
+    "stage_2_rate": 0.5,
+    "stage_3_rate": 0.8333333333333334
+  }
+}

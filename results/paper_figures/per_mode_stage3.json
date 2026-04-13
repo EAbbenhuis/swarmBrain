@@ -1,0 +1,26 @@
+{
+  "constant": {
+    "intercept_rate": 0.83,
+    "ci95": 0.07362402868629236,
+    "n": 100,
+    "attempted": 105
+  },
+  "random_turn": {
+    "intercept_rate": 0.82,
+    "ci95": 0.07530074103221031,
+    "n": 100,
+    "attempted": 100
+  },
+  "sinusoidal": {
+    "intercept_rate": 0.88,
+    "ci95": 0.06369246109234593,
+    "n": 100,
+    "attempted": 106
+  },
+  "bearing_escape": {
+    "intercept_rate": 0.78,
+    "ci95": 0.08119227549465527,
+    "n": 100,
+    "attempted": 124
+  }
+}

@@ -1,0 +1,22 @@
+# Core RL
+gymnasium==1.2.3
+stable-baselines3==2.7.1
+sb3-contrib==2.7.1  # for RecurrentPPO
+torch==2.5.1
+
+# Scientific computing
+numpy==2.2.6
+scipy==1.14.1
+pandas==2.2.3
+
+# Visualisation
+matplotlib==3.9.2
+pillow==10.4.0
+plotly==6.6.0
+streamlit==1.56.0
+
+# Monitoring
+tensorboard==2.20.0
+
+# Testing
+pytest==8.3.4
