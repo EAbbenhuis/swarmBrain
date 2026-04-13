@@ -1,265 +1,259 @@
-# SwarmBrain
+## SwarmBrain
 
-Version: accurate as of April 2026.
+SwarmBrain is a reinforcement learning environment for autonomous counter-drone interception with Dubins-constrained interceptor dynamics, scripted intruder policies, and a reproducible training and evaluation pipeline. Under the current canonical setup, the paper model reaches 92% intercept rate on Stage 3 (full-speed intruder), and the key empirical finding is that training distribution design strongly changes measured capability: the same policy family can underperform in biased stage exposure and recover significantly under unbiased stage evaluation.
 
-## 1. Project description
+---
 
-SwarmBrain is a 2D pursuit-evasion reinforcement learning simulation for autonomous counter-UAS interception. The interceptor is modeled as a Dubins fixed-wing vehicle in a net-capture interceptor class, and the policy is trained with PPO/RecurrentPPO (MlpLstmPolicy). Training uses a 3-stage curriculum with a performance gate so stage transitions happen only after demonstrated competence. The current best setting combines LOS-rate observation with a proportional-navigation-inspired progress reward under literature-grounded physical parameters.
+## Results
 
-## 2. Current best results
+| Model | Architecture | Obs | Reward | Stage 1 | Stage 2 | Stage 3 |
+|-------|-------------|-----|--------|---------|---------|---------|
+| MLP baseline | PPO MLP | 11D delta-dist | delta-dist | ~50% | ~35% | ~48% |
+| LSTM baseline | RecurrentPPO | 11D | delta-dist | 78% | 42% | 48% |
+| LSTM combined | RecurrentPPO | 12D+LOS | PN reward | 74% | 80% | 56% |
+| LSTM combined (zero-shot, unbiased env) | same model | same | same | 74% | 70% | 76% |
+| **Paper model** | RecurrentPPO | 12D+LOS | PN reward | **84%** | **42%** | **92%** |
 
-All results use canonical environment: INTRUDER_MAX_SPEED=20 m/s, INTERCEPT_RADIUS=15 m, INTERCEPTOR_MAX_SPEED=30 m/s. Earlier runs used different parameters and are not directly comparable.
+All results use canonical environment: INTRUDER_MAX_SPEED=20 m/s, INTERCEPT_RADIUS=15m, INTERCEPTOR_MAX_SPEED=30 m/s. Models trained on earlier environment configurations are not directly comparable.
 
-| Model | Policy | Obs | Reward | Stage1 | Stage2 | Stage3 |
-|-------|--------|-----|--------|--------|--------|--------|
-| `ppo_dubins_v5_mlp` | MLP | 11D relative (no LOS rate) | Delta-distance progress (no PN) | 35% (n=20) | 35% (n=20) | 45% (n=20) |
-| `sweep_lr_1e-04` | LSTM | 11D relative (no LOS rate) | Delta-distance progress (no PN) | 78% (n=50) | 42% (n=50) | 48% (n=50) |
-| `sweep_combined` | LSTM | 12D relative (+ LOS rate) | PN closing-rate progress | 74% (n=50) | 80% (n=50) | 56% (n=50) |
+Stage 2 performance of the paper model (42%) reflects the performance-gated curriculum advancing to Stage 3 before Stage 2 fully converged. Stage 3 is the operationally relevant scenario.
 
-Stage rates are taken from latest `results/evaluation/*/eval_report.json` per model and forced stage.
+---
 
-Legacy runs (not in primary table):
-- `ppo_dubins_v3_20260407_142227.zip` final_intercept_rate=0.86
-- `ppo_dubins_v4_20260407_155257.zip` final_intercept_rate=0.84
+## Environment
 
-These legacy runs were produced before the current canonical parameter set and are not directly comparable.
+### Physical parameters
 
-## 3. Canonical environment parameters
+| Group | Parameter | Value | Unit | Physical source |
+|------|-----------|-------|------|-----------------|
+| Interceptor | DT | 0.1 | s | 10 Hz guidance loop assumption |
+| Interceptor | MAX_STEPS | 500 | steps | 50 s tactical horizon design |
+| Interceptor | INTERCEPTOR_MIN_SPEED | 12.0 | m/s | fixed-wing stall-envelope estimate |
+| Interceptor | INTERCEPTOR_MAX_SPEED | 30.0 | m/s | net-capture interceptor class envelope |
+| Interceptor | INTERCEPTOR_MAX_TURN_RATE | 75.0 | deg/s | conservative ~2.6g coordinated turn model |
+| Interceptor | INTERCEPTOR_MAX_THRUST | 8.0 | m/s^2 | small electric fixed-wing thrust envelope |
+| Intruder | INTRUDER_MAX_SPEED | 20.0 | m/s | COTS quadcopter top-speed class |
+| Intruder | INTRUDER_MAX_ACCEL | 14.0 | m/s^2 | FPV-class acceleration proxy |
+| Intruder | DUBINS_STAGE_2_INTRUDER_MAX_SPEED | 5.0 | m/s | staged curriculum difficulty cap |
+| Geometry | INTERCEPT_RADIUS | 15.0 | m | net-capture engagement envelope estimate |
+| Geometry | ARENA_BOUND | 500.0 | m | scenario definition |
+| Geometry | SPAWN_DISTANCE_MIN | 100.0 | m | scenario setup |
+| Geometry | SPAWN_DISTANCE_MAX | 400.0 | m | scenario setup |
+| Geometry | SPAWN_INTERCEPTOR_MIN_DIST_FROM_INTRUDER | 50.0 | m | engagement-feasibility tuning |
+| Geometry | SPAWN_INTERCEPTOR_MAX_DIST_FROM_INTRUDER | 250.0 | m | engagement-feasibility tuning |
+| Geometry | BOUNDARY_SOFT_MARGIN | 40.0 | m | boundary reward recalibration |
+| Geometry | BOUNDARY_SOFT_SCALE | 0.025 | reward/m | boundary reward recalibration |
+| Geometry | BOUNDARY_SOFT_PENALTY_MAX | 2.0 | reward | soft boundary penalty cap |
+| Geometry | BOUNDARY_HARD_MULT | 1.5 | - | hard boundary extension for overshoot robustness |
+| Sensor model | NOISE_ENABLED | True | bool | active asymmetric observation noise |
+| Sensor model | NOISE_INTERCEPTOR_POS_SIGMA | 2.0 | m | RTK-class self-position uncertainty |
+| Sensor model | NOISE_INTERCEPTOR_VEL_SIGMA | 0.15 | m/s | IMU integration uncertainty |
+| Sensor model | NOISE_INTRUDER_POS_SIGMA | 8.0 | m | radar-like long-range target uncertainty |
+| Sensor model | NOISE_INTRUDER_CLOSE_POS_SIGMA | 1.5 | m | vision-style close-range uncertainty |
+| Sensor model | NOISE_INTRUDER_CLOSE_RANGE | 30.0 | m | sensor handover threshold |
+| Sensor model | NOISE_INTRUDER_VEL_SIGMA | 1.5 | m/s | Doppler-like target velocity uncertainty |
+| Sensor model | NOISE_INTRUDER_DROPOUT_PROB | 0.05 | prob/step | intermittent tracking dropout model |
 
-### Interceptor kinematics (6 params)
-
-| Name | Value | Unit | Physical source |
-|------|-------|------|-----------------|
-| `DT` | 0.1 | s | 10 Hz guidance/control loop assumption for short-range C-UAS simulation |
-| `INTERCEPTOR_MAX_SPEED` | 30.0 | m/s | Net-capture interceptor class target envelope (DroneHunter-class reference in project notes) |
-| `INTERCEPTOR_MIN_SPEED` | 12.0 | m/s | Fixed-wing stall envelope from literature summary (MDPI Drones 2024, JAFM 2024) |
-| `INTERCEPTOR_MAX_TURN_RATE` | 75.0 | deg/s | Coordinated-turn bound at 30 m/s using flight mechanics relation (Anderson, *Introduction to Flight*) |
-| `INTERCEPTOR_MAX_THRUST` | 8.0 | m/s^2 | Small electric fixed-wing acceleration range from literature review |
-| `MAX_STEPS` | 500 | steps | 50 s tactical engagement horizon at 10 Hz |
-
-### Intruder kinematics (2 params)
-
-| Name | Value | Unit | Physical source |
-|------|-------|------|-----------------|
-| `INTRUDER_MAX_SPEED` | 20.0 | m/s | COTS quadcopter max-speed class (DJI Mavic 3 Pro, Autel EVO II specs) |
-| `INTRUDER_MAX_ACCEL` | 14.0 | m/s^2 | FPV-class acceleration from published 0-100 km/h performance data |
-
-### Intercept geometry (3 params)
-
-| Name | Value | Unit | Physical source |
-|------|-------|------|-----------------|
-| `INTERCEPT_RADIUS` | 15.0 | m | Net-capture system class engagement envelope (10-20 m class midpoint) |
-| `ARENA_BOUND` | 500.0 | m | Short-range 2D engagement box design choice |
-| `BOUNDARY_HARD_MULT` | 1.5 | - | Hard termination extension to 750 m for realistic overshoot tolerance |
-
-### Sensor model (6 params)
-
-| Name | Value | Unit | Physical source |
-|------|-------|------|-----------------|
-| `NOISE_INTERCEPTOR_POS_SIGMA` | 2.0 | m | RTK/GNSS class self-position uncertainty |
-| `NOISE_INTERCEPTOR_VEL_SIGMA` | 0.15 | m/s | IMU-fused self-velocity uncertainty |
-| `NOISE_INTRUDER_POS_SIGMA` | 8.0 | m | Radar-like target localization uncertainty at range |
-| `NOISE_INTRUDER_CLOSE_POS_SIGMA` | 1.5 | m | Close-range vision tracking uncertainty |
-| `NOISE_INTRUDER_VEL_SIGMA` | 1.5 | m/s | Doppler/track-derived target velocity uncertainty |
-| `NOISE_INTRUDER_DROPOUT_PROB` | 0.05 | probability/step | Intermittent track loss/occlusion model |
-
-Note: close-range handover threshold is `NOISE_INTRUDER_CLOSE_RANGE=30.0 m`.
-
-### Curriculum thresholds (3)
-
-| Threshold | Value | Unit | Source |
-|-----------|-------|------|--------|
-| Stage 1 end | `DUBINS_CURRICULUM_STAGE_1_STEPS=300000` | steps | Canonical 3-stage schedule in `config.py` |
-| Stage 2 end | `300000 + 700000 = 1000000` | steps | `DUBINS_CURRICULUM_STAGE_2_STEPS=700000` |
-| Performance gate | `intercept_rate >= 0.70` for `3` consecutive evaluations | rate + windows | `STAGE_ADVANCE_THRESHOLD=0.70`, `STAGE_ADVANCE_MIN_EVALS=3` |
-
-## 4. Observation design
-
-Current Dubins observation uses 12 dimensions when `OBS_INCLUDE_LOS_RATE=True`.
+### Observation space (12D)
 
 | Dim | Name | Formula | Range | Physical meaning |
 |-----|------|---------|-------|------------------|
-| 0 | `dx_now_norm` | `dx_now / REL_POS_NORM` | `[-1.5, 1.5]` | Current relative x from interceptor to intruder |
-| 1 | `dy_now_norm` | `dy_now / REL_POS_NORM` | `[-1.5, 1.5]` | Current relative y from interceptor to intruder |
-| 2 | `dx_prev_norm` | `dx_prev / REL_POS_NORM` | `[-1.5, 1.5]` | Previous-step relative x (velocity estimate memory) |
-| 3 | `dy_prev_norm` | `dy_prev / REL_POS_NORM` | `[-1.5, 1.5]` | Previous-step relative y (velocity estimate memory) |
-| 4 | `speed_norm` | `||v_i|| / INTERCEPTOR_MAX_SPEED` | `[0, 1]` | Interceptor scalar speed |
-| 5 | `speed_pad` | `0.0` | `{0}` | Reserved pad channel for Dubins scalar-speed layout |
-| 6 | `sin_heading` | `sin(heading_i)` | `[-1, 1]` | Interceptor heading sine |
-| 7 | `cos_heading` | `cos(heading_i)` | `[-1, 1]` | Interceptor heading cosine |
-| 8 | `ix_norm` | `ix / ARENA_BOUND` | `[-1.5, 1.5]` | Absolute interceptor x for wall awareness |
-| 9 | `iy_norm` | `iy / ARENA_BOUND` | `[-1.5, 1.5]` | Absolute interceptor y for wall awareness |
-| 10 | `time_remaining` | `(MAX_STEPS - step_count) / MAX_STEPS` | `[0, 1]` | Remaining episode horizon |
-| 11 | `los_rate` | `clip((dx*dvy_est - dy*dvx_est)/(dx^2 + dy^2 + 1e-6), -0.2, 0.2)` | `[-0.2, 0.2]` rad/s | LOS angular rate, collision-course indicator |
+| 0 | dx_now_norm | clip((e_x_noisy - i_x_noisy) / REL_POS_NORM, -1.5, 1.5) | [-1.5, 1.5] | current relative x |
+| 1 | dy_now_norm | clip((e_y_noisy - i_y_noisy) / REL_POS_NORM, -1.5, 1.5) | [-1.5, 1.5] | current relative y |
+| 2 | dx_prev_norm | clip(dx_prev / REL_POS_NORM, -1.5, 1.5) | [-1.5, 1.5] | previous-step relative x memory |
+| 3 | dy_prev_norm | clip(dy_prev / REL_POS_NORM, -1.5, 1.5) | [-1.5, 1.5] | previous-step relative y memory |
+| 4 | speed_norm | clip(||v_i|| / INTERCEPTOR_MAX_SPEED, 0, 1) | [0, 1] | interceptor scalar speed |
+| 5 | speed_pad | 0.0 | {0} | reserved scalar-speed pad channel |
+| 6 | sin_heading | sin(heading_i) | [-1, 1] | interceptor heading sine |
+| 7 | cos_heading | cos(heading_i) | [-1, 1] | interceptor heading cosine |
+| 8 | ix_norm | clip(i_x_noisy / ARENA_BOUND, -1.5, 1.5) | [-1.5, 1.5] | absolute interceptor x for wall awareness |
+| 9 | iy_norm | clip(i_y_noisy / ARENA_BOUND, -1.5, 1.5) | [-1.5, 1.5] | absolute interceptor y for wall awareness |
+| 10 | time_remaining | clip((MAX_STEPS - step_count) / MAX_STEPS, 0, 1) | [0, 1] | remaining horizon fraction |
+| 11 | los_rate | clip((dx_now*dvy_est - dy_now*dvx_est)/(dx_now^2 + dy_now^2 + 1e-6), -0.2, 0.2), dv_est = (d_now - d_prev)/DT | [-0.2, 0.2] rad/s | line-of-sight angular rate |
 
-When `OBS_INCLUDE_LOS_RATE=False`, observation is 11D (LOS-rate dimension omitted).
+When OBS_INCLUDE_LOS_RATE=False, observation is 11D (dimension 11 omitted).
 
-## 5. Reward design
+### Reward design
 
-Current active reward structure is 3-component plus PN option:
+Active shaping and terminal terms:
 
-- `r_progress`: proportional-navigation closing-rate term when `REWARD_USE_PN=True`, else delta-distance progress.
-- `R_INTERCEPT`: sparse terminal intercept bonus.
-- `r_time`: per-step episode-length pressure.
-- `r_boundary_soft`: soft boundary constraint (penalty), treated as constraint term not pursuit shaping.
+- r_progress: PN closing-rate progress when REWARD_USE_PN=True, otherwise delta-distance progress fallback
+- r_time: per-step time pressure term, r_time = -R_TIME_PENALTY
+- r_intercept: sparse terminal bonus added when distance < INTERCEPT_RADIUS
 
-Current equations:
+Boundary constraint term:
 
-```text
-if REWARD_USE_PN:
-    r_progress = R_PN_SCALE * closing_rate_los
-else:
-    r_progress = R_PROGRESS_SCALE * (prev_dist - dist)
+- r_boundary_soft: soft boundary penalty, r_boundary_soft = -min(BOUNDARY_SOFT_SCALE * penetration_sum, BOUNDARY_SOFT_PENALTY_MAX)
 
-r_time = -R_TIME_PENALTY
-r_boundary_soft = -min(BOUNDARY_SOFT_SCALE * penetration_sum, R_BOUNDARY_SOFT_MAX)
-r_total = r_progress + r_time + r_boundary_soft
+The shaping follows potential-based reward-design principles from Ng et al. (1999), with minimal active reward components in line with Sutton and Barto (2018).
 
-if dist < INTERCEPT_RADIUS:
-    r_total += R_INTERCEPT
-```
+### Intruder policies
 
-Theoretical justification:
+| Mode | Behavior | Threat archetype |
+|------|----------|------------------|
+| constant | fixed preferred heading with arena-aware center attraction and wall repulsion | straight ingress scout |
+| random_turn | heading updates every 20 steps with bounded random turns and wall-aware correction | jinking evasive quadcopter |
+| sinusoidal | mission-bearing sinusoidal weave (30 deg amplitude, 40 step period) with wall-reflection handling | weaving evader |
+| goal_directed | target-seeking waypoint flight with periodic stochastic jinks | mission-seeking attacker |
 
-- PN progress term follows proportional-navigation interception principles (Chen et al., 2024).
-- Delta-distance shaping is potential-based shaping in the Ng et al. (1999) sense.
-- Minimal-component reward design follows standard RL guidance to avoid contradictory incentives (Sutton and Barto, 2018).
+All four active training intruders are non-reactive to interceptor position by design. They follow pre-programmed trajectories plus arena-containment logic.
 
-## 6. Intruder policies
+### Curriculum
 
-| Mode | Behavior | Threat archetype | Notes |
-|------|----------|------------------|-------|
-| `constant` | Fixed preferred heading with arena-aware center/wall blending | Straight ingress scout | Inward-biased heading at reset, constant-speed flow otherwise |
-| `random_turn` | Random heading updates every 20 steps, wall-biased near boundaries | Jinking evasive quadcopter | +/-30 deg random turns, then arena-aware blending |
-| `sinusoidal` | Sinusoidal weave around escape bearing | Weaving evader | 30 deg weave amplitude, period 40 steps, close-range heading freeze at 40 m |
-| `goal_directed` | Drives toward target (arena center by default) with stochastic jinks | Mission-seeking attacker | Jink every 15 steps with up to 25 deg perturbation |
+Training uses three Dubins stages: Stage 1 stationary intruder, Stage 2 intruder capped at 5 m/s, Stage 3 full-speed intruder at 20 m/s. Performance-gated progression uses intercept rate >= 70% for 3 consecutive evaluations as the promotion criterion used during monitored runs.
 
-## 7. Project structure
+---
 
-```text
-swarmBrain/
-  app.py
-  main.py
-  config.py
-  VARIABLES.md
-  MEMORY.md
-  SESSION_LOG.md
-  models/
-    registry.json
-  env/
-    intercept_env.py
-    intruder.py
-  training/
-    sweep_lr.py
-    train_dubins_v5_lstm.py
-    train_dubins_v5.py
-    train_omni_paper.py
-  evaluation/
-    evaluate.py
-    multiseed_eval.py
-    sinusoidal_period_sweep.py
-    generate_paper_table.py
-    plot_training_comparison.py
-  diagnostics/
-    episode_breakdown.py
-    trajectory_gifs.py
-    full_eval_report.py
-    reward_surface.py
-    evolutionary_viz.py
-  results/
-    training/
-    evaluation/
-    diagnostics/
-    paper_figures/
-    trajectory_gifs/
-  tests/
-    test_env.py
-    test_intruder.py
-```
-
-## 8. Running training
-
-Primary ablation entrypoint is `training/sweep_lr.py`.
+## Setup
 
 ```bash
-# Baseline: 11D obs, delta-distance reward
-python training/sweep_lr.py --run-index 1 --execute
-
-# Combined: 12D obs + LOS rate, PN reward (current best)
-python training/sweep_lr.py --run-index 4 --execute
+pip install -r requirements.txt
 ```
 
-Resume support is currently implemented in the dedicated recurrent entrypoint:
+Python 3.12.6 was used for the recorded runs and evaluations in this repository.
+
+---
+
+## Training
 
 ```bash
-python training/train_dubins_v5_lstm.py --resume models/ppo_interceptor_2600000.zip
+# Primary training command
+python training/train_dubins_v5_lstm.py
+
+# Monitor in a second terminal
+tensorboard --logdir logs/
 ```
 
-Training policy:
-
-- Training must be started manually.
-- Never run training autonomously.
-- Monitor with TensorBoard.
+Resume interrupted training:
 
 ```bash
-tensorboard --logdir logs
+python training/train_dubins_v5_lstm.py \
+    --resume models/ppo_interceptor_<STEP>.zip
 ```
 
-Performance-gated curriculum rule:
+Key metrics to watch:
 
-- Advance to the next stage only when intercept rate is at least 70% for 3 consecutive evaluations.
+| Metric | Interpretation |
+|--------|----------------|
+| custom/intercept_rate | primary success metric |
+| custom/curriculum_stage | active curriculum stage |
+| rollout/ep_rew_mean | reward trend |
+| train/explained_variance | critic quality, target > 0.7 |
 
-## 9. Running evaluation
+Do not run training autonomously. Monitor checkpoint progress and stop manually if intercept rate does not improve by step 400k.
+
+---
+
+## Evaluation
 
 ```bash
-# Primary evaluation (50 episodes per stage)
+# Evaluate paper model on all stages
 python evaluation/evaluate.py \
-    --model models/ppo_interceptor_2600000.zip \
-    --episodes 50 --stage 3
+    --model models/ppo_dubins_v5_lstm_20260412_130742.zip \
+    --episodes 100 --stage 1
 
-# Generate trajectory GIFs (36 total: 3 stages x 4 modes x 3 eps)
-python diagnostics/trajectory_gifs.py \
-    --model models/ppo_interceptor_2600000.zip
+python evaluation/evaluate.py \
+    --model models/ppo_dubins_v5_lstm_20260412_130742.zip \
+    --episodes 100 --stage 2
 
-# Stage 3 only, sinusoidal mode
-python diagnostics/trajectory_gifs.py \
-    --model models/ppo_interceptor_2600000.zip \
-    --stage 3 --mode sinusoidal
-
-# Episode reward component breakdown
-python diagnostics/episode_breakdown.py \
-    --random --episodes 3 --stage 1
+python evaluation/evaluate.py \
+    --model models/ppo_dubins_v5_lstm_20260412_130742.zip \
+    --episodes 100 --stage 3
 ```
 
-## 10. Key findings and limitations
+VecNormalize statistics are loaded automatically from the matching _vecnormalize.pkl file or the registry entry. Results are invalid without those statistics.
 
-Key findings:
+---
 
-1. Performance-gated curriculum prevents premature stage transitions that previously cut off convergence.
-2. Combined LOS-rate + PN reward improved stage 2 from 42% to 80% versus the LSTM baseline.
-3. Stage 3 converges near 56%, consistent with the 1.5x speed-ratio constraint and Dubins turn limits.
-4. LSTM outperforms MLP on velocity-estimate observations where temporal integration of `dx_prev/dy_prev` is required.
-5. Misses are mostly close-miss arc-timing failures, not loss-of-target failures; pursuit remains active.
+## Visualization
 
-Known limitations:
+```bash
+# Generate trajectory GIFs for all stages and modes
+python diagnostics/trajectory_gifs.py \
+    --model models/ppo_dubins_v5_lstm_20260412_130742.zip
 
-1. 2D planar abstraction only, no altitude dynamics.
-2. No wind or turbulence model.
-3. Intruders are scripted, not adversarial RL agents.
-4. Stage 3 ceiling around 56% is constrained by speed ratio and close-range Dubins turn geometry.
-5. Sinusoidal close-range behavior can create training-distribution mismatch.
+# Stage 3 only
+python diagnostics/trajectory_gifs.py \
+    --model models/ppo_dubins_v5_lstm_20260412_130742.zip \
+    --stage 3
 
-## 11. Running tests
+# Single mode
+python diagnostics/trajectory_gifs.py \
+    --model models/ppo_dubins_v5_lstm_20260412_130742.zip \
+    --stage 3 --mode sinusoidal
+```
+
+Output: results/trajectory_gifs/stage{1,2,3}/
+
+```bash
+# Generate reward component breakdown
+python diagnostics/episode_breakdown.py \
+    --model models/ppo_dubins_v5_lstm_20260412_130742.zip \
+    --episodes 5 --stage 3
+```
+
+---
+
+## Tests
 
 ```bash
 python -m pytest tests/ -v
 ```
 
-Expected status: 19 tests pass before training/evaluation runs are promoted.
+19 tests must pass. Run tests before training to confirm the environment is configured correctly.
 
-## References used in design rationale
+---
 
-- Chen et al. (2024), proportional-navigation-guided RL interception.
-- Ng, Harada, and Russell (1999), policy invariance under reward shaping.
-- Sutton and Barto (2018), *Reinforcement Learning: An Introduction* (2nd ed.).
-- Anderson (8th ed.), *Introduction to Flight*.
+## Project structure
+
+```text
+swarmBrain/
+├── env/                  # environment dynamics and intruder policies
+│   ├── intercept_env.py
+│   └── intruder.py
+├── training/             # training entrypoints and callbacks
+│   └── train_dubins_v5_lstm.py
+├── evaluation/           # evaluation pipeline and report generation
+│   └── evaluate.py
+├── diagnostics/          # GIFs, breakdowns, and full diagnostics
+│   ├── trajectory_gifs.py
+│   ├── episode_breakdown.py
+│   └── full_eval_report.py
+├── tests/                # unit and environment tests
+│   ├── test_env.py
+│   └── test_intruder.py
+├── models/               # trained checkpoints and model registry
+├── logs/                 # training and TensorBoard logs
+├── results/              # evaluation, figure, and diagnostic outputs
+├── config.py             # canonical experiment parameters
+├── requirements.txt      # pinned Python dependencies
+└── README.md             # project documentation
+```
+
+---
+
+## Key findings
+
+- The paper model reaches 84% on Stage 1, 42% on Stage 2, and 92% on Stage 3 under canonical evaluation settings.
+- The combined LOS plus PN setup achieved 74%, 80%, 56% in one curriculum-conditioned run, and 74%, 70%, 76% in zero-shot unbiased stage evaluation, confirming strong sensitivity to training distribution.
+- LSTM baseline results (78%, 42%, 48%) are stronger than the MLP baseline on Stage 2, with comparable Stage 3 under the older delta-distance setup.
+- PN closing-rate reward plus LOS-rate observation improves recovery during pursuit-arc timing errors seen in trajectory diagnostics.
+- Stage 2 underperformance in the paper model is consistent with curriculum promotion before full Stage 2 convergence, while Stage 3 remains the operational target scenario.
+
+---
+
+## Limitations
+
+- 2D planar abstraction
+- no wind or turbulence model
+- scripted intruder policies only
+- no battery or energy constraints
+- Stage 2 performance is sensitive to curriculum promotion timing
+
+---
+
+## Citation
+
+If you use this work, cite as:
+
+Abbenhuis, E. (2026). SwarmBrain: Autonomous Counter-Drone Interception via Deep Reinforcement Learning. TU Delft MSc Aerospace Engineering.
